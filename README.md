@@ -19,7 +19,7 @@ O objetivo deste projeto **não é construir um sistema completo em produção**
 
 * **Memorando Técnico Completo:** [MEMORANDO_TECNICO.md](./MEMORANDO_TECNICO.md)
 * **Governança, Riscos (LGPD), Arquitetura e Piloto:** [docs/governanca_riscos_piloto.md](./docs/governanca_riscos_piloto.md)
-* **Vídeo Demonstrativo (YouTube — Não Listado):** *Em produção — link será vinculado logo após o upload no YouTube.*
+* **Vídeo Demonstrativo (YouTube — Não Listado):** [Assistir à apresentação do P1](https://youtu.be/32pWAmhKKOI)
 * **Releases / Tags de Evolução:**
   * `p1-basico` *(Concluído)* — Análise dos 7 pontos (F1, F2, F3), Base Normativa Fictícia, dataset anonimizado, Prompt V1 (Baseline) e 3 testes iniciais.
   * `p1-intermediario` *(Concluído)* — Rubricas auditáveis em 4 dimensões com critérios de veto, iterações controladas **V2 (Contrato JSON — 10/10 `PASS`)** e **V3 (Few-Shot Contrastivo — 5/5 `PASS`)**, protocolo oficial de isolamento com **Memória desativada** e decisão de engenharia sobre trade-off custo vs. calibração.

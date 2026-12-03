@@ -5,6 +5,7 @@
 * **Data:** 21/11/2026 *(atualizado em 25/11/2026)*
 * **Estágio Atual:** Nível Avançado (`p1-avancado`) — Entrega Final Consolidada
 * **Escopo:** Diagnóstico arquitetural, experimentação controlada e especificação de governança com dados 100% fictícios e anonimizados (sem desenvolvimento de sistema final, banco definitivo ou integração com dados reais).
+* **Vídeo Demonstrativo (YouTube — Não Listado):** [https://youtu.be/32pWAmhKKOI](https://youtu.be/32pWAmhKKOI)
 
 ---
 
