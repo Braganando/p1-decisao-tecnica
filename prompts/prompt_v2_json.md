@@ -5,7 +5,7 @@
 * **Funcionalidade-alvo:** F1 — Triagem semântica e geração de rascunho de resposta (com detecção de fronteira para F2, F3 e Segurança)
 * **Técnica:** Zero-shot com contrato de saída JSON estrito (mesmo Contexto, Tarefa e Restrições da V1; sem exemplos few-shot)
 * **Variável isolada alterada em relação à V1:** Substituição exclusiva do bloco **Formato Esperado** de Markdown livre para **JSON estrito tipado**, incorporando classificação de `zona_operacional`, `filas_destino` em lista (multi-fila), trava de copiloto (`requer_revisao_humana: true`), bloqueio de rascunho (`null`) para `SEGURANCA_BLOQUEIO` e proibição de sintaxe Markdown no corpo do e-mail.
-* **Ambiente previsto:** Interface Web Gemini (Google Workspace), modelo **Neon (nível de raciocínio: Alto)**, chat isolado por caso.
+* **Ambiente previsto:** Interface Web Gemini (Google Workspace), modelo **Neon (nível de raciocínio: Alto)**, chat isolado por caso, exclusão da conversa anterior e **chave de Memória desativada**.
 
 ---
 

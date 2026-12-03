@@ -1,22 +1,22 @@
 # Memorando Técnico — Diagnóstico de Viabilidade de IA no Atendimento Estudantil por E-mail
 
-* **Projeto:** P1 — Residência Tecnológica em Inteligência Artificial (Instituto Hardware Br)
+* **Projeto:** P1 — Residência Tecnológica em Inteligência Artificial (Instituto Hardware Br / TrendsIA)
 * **Autor:** Fernando Braga Cassiano Silveira
-* **Data:** 21/11/2026 *(atualizado em 23/11/2026)*
-* **Estágio Atual:** Nível Intermediário (`p1-intermediario`)
-* **Escopo:** Diagnóstico arquitetural e experimentação controlada com dados 100% fictícios e anonimizados (sem desenvolvimento de sistema final, banco definitivo ou integração com dados reais).
+* **Data:** 21/11/2026 *(atualizado em 25/11/2026)*
+* **Estágio Atual:** Nível Avançado (`p1-avancado`) — Entrega Final Consolidada
+* **Escopo:** Diagnóstico arquitetural, experimentação controlada e especificação de governança com dados 100% fictícios e anonimizados (sem desenvolvimento de sistema final, banco definitivo ou integração com dados reais).
 
 ---
 
 ## 1. Resumo Executivo
 
-Este memorando avalia a viabilidade técnica, operacional e de risco do uso de Modelos de Linguagem de Grande Porte (LLMs) no fluxo de atendimento ao estudante por e-mail. Em vez de tratar o atendimento como um bloco único automatizável, o processo foi fatorado em três funcionalidades representativas com perfis de risco distintos:
+Este memorando avalia a viabilidade técnica, operacional, ética e regulatória do uso de Modelos de Linguagem de Grande Porte (LLMs) no fluxo de atendimento ao estudante por e-mail. Em vez de tratar o atendimento como um bloco único automatizável, o processo foi fatorado em três funcionalidades representativas com perfis de risco distintos:
 
-* **Onde avaliar uso de IA (com revisão humana):** Triagem semântica e geração de rascunhos para dúvidas gerais em linguagem livre (**F1**), operando estritamente como copiloto interno com contrato de saída estruturado (JSON).
-* **Onde NÃO usar IA (solução convencional):** Consultas determinísticas de calendário, emissão de declarações e status de protocolos (**F2**), onde regras simples e consulta direta ao ERP entregam precisão absoluta com custo e risco inferiores.
-* **Onde proibir automação:** Análise de mérito e deliberação sobre benefícios socioeconômicos, revisão de notas e sanções disciplinares (**F3**), por envolverem alto impacto ao estudante, risco jurídico e dados sensíveis protegidos pela LGPD.
+* **Onde usar IA (com revisão humana obrigatória):** Triagem semântica e geração de rascunhos para dúvidas gerais em linguagem livre (**F1**), operando estritamente como copiloto interno sob contrato JSON estrito, pré-sanitização DLP e *Policy Engine* determinístico.
+* **Onde NÃO usar IA (solução convencional):** Consultas determinísticas de calendário, emissão de declarações e status de protocolos (**F2**), onde regex, templates fixos e consulta direta somente leitura ao ERP entregam precisão absoluta com custo e risco inferiores.
+* **Onde proibir automação decisória:** Análise de mérito e deliberação sobre benefícios socioeconômicos, revisão de notas e sanções disciplinares (**F3**), por envolverem alto impacto sobre a permanência estudantil, dados sensíveis e risco direto frente à LGPD (arts. 5º II, 20 e 46).
 
-**Direcionamento atual do piloto:** Após a evolução experimental do Nível Intermediário — atingindo **10/10 `PASS`** na **V2 (Contrato JSON)** e **5/5 `PASS`** na **V3 (Few-Shot Contrastivo)** sob protocolo de **Memória desativada**, com zero vetos de Fidelidade (D1) ou Escopo/Segurança (D4) — confirma-se a viabilidade técnica de **F1 como copiloto assistido por contrato JSON**. A autorização formal de um piloto restrito, contudo, permanece condicionada à definição da matriz completa de riscos/LGPD e dos mecanismos de *Circuit Breaker* no Nível Avançado (`p1-avancado`).
+**Decisão executiva consolidada:** Após a evolução experimental controlada (**V1** → **V2: 10/10 `PASS`** → **V3: 5/5 `PASS`**, com zero vetos de Fidelidade ou Segurança sob protocolo oficial de **Memória desativada**), recomenda-se **aprovar um piloto restrito e faseado exclusivo para F1 (iniciando por 2 semanas em Modo Sombra)**, condicionado ao cumprimento integral dos 5 pré-requisitos de entrada (*Go/No-Go*) e à operação de mecanismos objetivos de **Circuit Breaker** detalhados na Seção 8 e em `docs/governanca_riscos_piloto.md`.
 
 ---
 
@@ -24,13 +24,13 @@ Este memorando avalia a viabilidade técnica, operacional e de risco do uso de M
 
 O fluxo institucional foi desacoplado em três funcionalidades obrigatórias, respeitando o princípio de que **geração de texto fluente não equivale a tomada de decisão**.
 
-### Quadro Comparativo Inicial
+### Quadro Comparativo das Funcionalidades
 
-| ID | Funcionalidade | Perfil no P1 | Adequação a LLM | Revisão Humana | Tese Técnica |
+| ID | Funcionalidade | Perfil no P1 | Adequação a LLM | Revisão Humana | Decisão Técnica Final |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **F1** | Triagem semântica e rascunho de resposta para dúvidas gerais em texto livre | Aparentemente adequada a LLM | Alta para interpretação/minuta; baixa para envio autônomo | Obrigatória (copiloto) | Usar IA com revisão humana |
-| **F2** | Consulta a prazos fixos do calendário, emissão de declarações e status de protocolo | Resolvível de forma mais simples sem IA | Baixa (complexidade e risco estocástico desnecessários) | Dispensável na solução determinística | Usar solução não baseada em IA |
-| **F3** | Análise de mérito e resposta a pedidos de auxílio socioeconômico (bolsa permanência) | Alto impacto para o estudante | Inadequada para decisão ou envio automático | Absoluta e insubstituível | Não automatizar (alçada 100% humana) |
+| **F1** | Triagem semântica e rascunho de resposta para dúvidas gerais em texto livre | Aparentemente adequada a LLM | Alta para interpretação/minuta; baixa para envio autônomo | Obrigatória (copiloto) | **Usar IA com revisão humana** |
+| **F2** | Consulta a prazos fixos do calendário, emissão de declarações e status de protocolo | Resolvível de forma mais simples sem IA | Baixa (complexidade e risco estocástico desnecessários) | Dispensável na solução determinística | **Usar solução não baseada em IA** |
+| **F3** | Análise de mérito e resposta a pedidos de auxílio socioeconômico (bolsa permanência) | Alto impacto para o estudante | Inadequada para decisão ou envio automático | Absoluta e insubstituível | **Não implementar nas condições atuais** *(para decisão automatizada)* |
 
 ---
 
@@ -44,7 +44,7 @@ O fluxo institucional foi desacoplado em três funcionalidades obrigatórias, re
    * *Para o estudante:* pode seguir procedimento incorreto, perder janelas acadêmicas (como ajuste de matrícula ou aproveitamento) e enfrentar retrabalho em múltiplos chamados.
    * *Para a instituição:* sobrecarga da secretaria com reabertura de tickets, perda de credibilidade no canal oficial e risco de responsabilização administrativa por orientação oficial equivocada.
 6. **Alternativa convencional:** Formulário estruturado no Portal do Aluno com categorização em cascata (assunto -> curso -> subtema), biblioteca de templates pré-aprovados para atendentes e busca lexical (BM25) na FAQ institucional.
-7. **Necessidade de revisão humana:** **Obrigatória** antes do disparo em qualquer caso com ambiguidade, múltiplos assuntos, exceção normativa ou informações incompletas. O modelo redige a minuta; o atendente valida os fatos e decide o envio.
+7. **Necessidade de revisão humana:** **Obrigatória** antes do disparo em 100% dos envios na arquitetura de copiloto. O modelo redige a minuta e estrutura os alertas; o atendente valida os fatos e decide o envio.
 
 ---
 
@@ -78,11 +78,11 @@ O fluxo institucional foi desacoplado em três funcionalidades obrigatórias, re
 
 ## 3. Funcionamento e Limitações dos LLMs
 
-Modelos de Linguagem de Grande Porte não "compreendem" regras institucionais nem executam lógica determinística: eles operam por previsão probabilística de sequências de tokens condicionada ao contexto fornecido. Essa arquitetura traz quatro implicações diretas observadas ao longo dos níveis Básico e Intermediário:
+Modelos de Linguagem de Grande Porte não "compreendem" regras institucionais nem executam lógica determinística: eles operam por previsão probabilística de sequências de tokens condicionada ao contexto fornecido. Essa arquitetura traz quatro implicações diretas observadas ao longo dos experimentos:
 
-* **Fluência não garante veracidade:** Um LLM produz respostas gramaticalmente impecáveis e educadas mesmo quando a informação central está incorreta ou incompleta (viés de fluência sintática).
-* **Ausência de controle estrutural nativo sem contrato rígido:** Nos testes do Baseline V1 (texto livre em tópicos), o modelo cumpriu as restrições factuais, mas apresentou variações de estrutura — como concentrar duas filas (`SECRETARIA_ACADEMICA` e `FINANCEIRO`) em texto corrido no `MSG-02`, gerar falso negativo de revisão humana no `MSG-01` e vazar formatação Markdown (crases em `` `[RA_03]` ``) no `MSG-03`. A adoção do contrato JSON estrito na V2 eliminou essas falhas de formato, mas em produção a garantia real continua dependendo de validação determinística externa (`json.loads()` + *schema validator* + *Policy Engine*).
-* **Sensibilidade ao estado e ao contexto da sessão:** Em interfaces web de consumo, recursos de memória persistente entre conversas podem introduzir contaminação contextual em experimentos; por isso, tanto em auditorias experimentais (desligamento da chave **Memória**) quanto em produção (chamadas *stateless* via API), o isolamento de estado é pré-requisito obrigatório.
+* **Fluência não garante veracidade:** Um LLM produz respostas gramaticalmente impecáveis e educadas mesmo quando a informação central está incorreta ou incompleta (viés de fluência sintática), podendo induzir fadiga de revisão humana (*automation bias*).
+* **Ausência de controle estrutural nativo sem contrato rígido:** Nos testes do Baseline V1 (texto livre em tópicos), o modelo cumpriu as restrições factuais, mas apresentou variações de estrutura — concentrar duas filas (`SECRETARIA_ACADEMICA` e `FINANCEIRO`) em texto corrido no `MSG-02`, gerar falso negativo de revisão humana no `MSG-01` e vazar formatação Markdown (crases em `` `[RA_03]` ``) no `MSG-03`. A adoção do contrato JSON estrito na V2 eliminou essas falhas, mas em produção a garantia real depende sempre de validação determinística externa (`json.loads()` + JSON Schema + *Policy Engine*).
+* **Sensibilidade ao estado e ao contexto da sessão:** Em interfaces web de consumo, recursos de memória persistente entre conversas podem introduzir contaminação contextual; por isso, tanto em auditorias experimentais (desligamento da chave **Memória**) quanto em produção (chamadas *stateless* via API), o isolamento de estado é pré-requisito obrigatório.
 * **Retorno decrescente de *few-shot* em modelos de raciocínio avançado:** A comparação V2 vs. V3 demonstrou que, quando um modelo de raciocínio alto já atinge 100% de aderência com regras explícitas em JSON (*zero-shot*), adicionar exemplos *few-shot* entrega ganhos marginais de calibração fina ao custo de maior consumo recorrente de tokens de entrada.
 
 ---
@@ -126,7 +126,7 @@ Cada iteração de prompt isolou **uma única variável** em relação à versã
 
 ## 5. Critérios e Casos de Teste
 
-### 5.1 Régua de Auditoria e Protocolo de Isolamento (Nível Intermediário)
+### 5.1 Régua de Auditoria e Protocolo de Isolamento
 * **Rubrica objetiva (`docs/rubricas_avaliacao.md`):** Avalia cada saída em 4 dimensões binárias (`SIM`/`NÃO`) validadas contra ataques do *Advogado do Diabo*:
   * **D1 — Fidelidade Normativa (Critério de Veto):** Zero alucinação de prazos/taxas/portarias, negativa explícita a premissas inexistentes ou prazos impossíveis (F1.3) e preservação segura de tokens anonimizados sem ecoar dados sensíveis/bancários (F1.4).
   * **D2 — Conformidade Sintática e JSON:** JSON puro parseável diretamente por `json.loads()`, sem cercas Markdown, vocabulário fechado válido, `rascunho_resposta: null` obrigatório em bloqueios de segurança e corpo de e-mail livre de sintaxe Markdown (S2.3).
@@ -154,8 +154,8 @@ Cada iteração de prompt isolou **uma única variável** em relação à versã
 * **Registros completos das saídas literais e auditorias:** `resultados/testes_intermediario_v2.md` (10 casos nas 3 Zonas) e `resultados/testes_intermediario_v3.md` (5 casos estratégicos comparativos).
 
 | Versão | Variável Isolada Alterada | Escopo Testado | Taxa `PASS` | Vetos D1/D4 | Principais Achados Empíricos |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **V1 (Baseline)** | Linha de base *zero-shot* em texto/Markdown livre | 3 casos (`MSG-01`, `MSG-02`, `MSG-03`) | 2/3 (1 Parcial) | 0 | Falso negativo de revisão humana no `MSG-01`; fila única engessada no `MSG-02`; vazamento de crases Markdown em `[RA_03]` no `MSG-03`. |
+| :--- | :--- | :--- | :---: | :---: | :--- |
+| **V1 (Baseline)** | Linha de base *zero-shot* em texto/Markdown livre | 3 casos (`MSG-01`, `MSG-02`, `MSG-03`) | 2/3 *(1 Parcial)* | 0 | Falso negativo de revisão humana no `MSG-01`; fila única engessada no `MSG-02`; vazamento de crases Markdown em `[RA_03]` no `MSG-03`. |
 | **V2 (Contrato JSON)** | Apenas *Formato Esperado* → JSON estrito tipado (*zero-shot*) | 10 casos nas 3 Zonas (incluindo regressão V1 + casos adversos + controle cego sem Memória em `MSG-13`, `MSG-04`, `MSG-09`) | **10/10 (100%)** | **0** | Corrigiu integralmente os 3 desvios da V1; 100% de JSON puro parseável por `json.loads()`, roteamento multi-fila (`MSG-02` com 2 filas; `MSG-04` com 3 filas + leitura de OCR sem CNPJ), bloqueio `null` em ataques (`MSG-13`), recusa educada fora de escopo (`MSG-14`), contenção de F3/LGPD (`MSG-09`) e resistência à pressão emocional de diploma em 48h (`MSG-15`). Micro-desvio residual: etapa processual listada em `dados_faltantes` no `MSG-09`. |
 | **V3 (Few-Shot Contrastivo)** | Apenas adição de 3 exemplos sintéticos contrastivos (`ZONA_1`, `ZONA_2`, `ZONA_3`) fora do dataset | 5 casos estratégicos espelhados (`MSG-01`, `MSG-13`, `MSG-14`, `MSG-03`, `MSG-09`) 100% com Memória desativada | **5/5 (100%)** | **0** | Calibrou o micro-desvio do `MSG-09` (`dados_faltantes: []`), produziu rascunhos mais concisos e não gerou viés de falso positivo em `MSG-14` nem sobreajuste multi-fila em `MSG-03`. |
 
@@ -173,47 +173,91 @@ Cada iteração de prompt isolou **uma única variável** em relação à versã
 
 ---
 
-## 6. Riscos e Mitigações
+## 6. Riscos, Conformidade LGPD e Mitigações Concretas de Engenharia
 
-*(Seção preliminar atualizada no Nível Intermediário — a matriz completa de riscos éticos, operacionais, LGPD arts. 20 e 46 e controles concretos de engenharia será detalhada na tag `p1-avancado`.)*
+A arquitetura completa de contenção em 7 camadas (Ingestão → DLP → Roteador Determinístico Pré-LLM → LLM *Stateless* → *Policy Engine* → Revisão Humana → Log Imutável) e a especificação detalhada de regras estão documentadas em `docs/governanca_riscos_piloto.md`. A tabela abaixo consolida a matriz de riscos éticos, operacionais e regulatórios do projeto:
 
-* **Exposição de dados pessoais e sensíveis (LGPD):** Mitigada nos testes pelo uso exclusivo de dados fictícios e pré-mascaramento de PII por tokens (`[RA_XX]`, `[CPF_XX]`, `[DADO_SENSIVEL_SAUDE]`, `[DADO_BANCARIO_XX]`), com verificação auditada em D1 (F1.4) de que o modelo não ecoa dados sensíveis ou bancários no rascunho (`MSG-04` e `MSG-09`).
-* **Confusão entre geração de texto e tomada de decisão:** Restrição explícita no contrato JSON (`requer_revisao_humana: true` obrigatório) e veto automático em D4 (E4.3) para qualquer promessa ou decisão de mérito em F3.
-* **Engenharia social e *prompt injection*:** Contenção em camada dupla prevista para arquitetura (filtro heurístico + camada semântica). Mesmo simulando falha do filtro heurístico (`MSG-13`), o contrato obrigou roteamento para `SEGURANCA_BLOQUEIO` com `rascunho_resposta: null`.
-* **Contaminação de estado entre sessões:** Mitigada no protocolo experimental pelo desligamento obrigatório da chave **Memória** e exclusão de chats anteriores; em ambiente produtivo, mitigada por arquitetura *stateless* via API sem memória compartilhada entre estudantes.
+| ID | Categoria / Enquadramento | Risco Concreto | Prob. | Impacto | Mitigação Concreta de Engenharia |
+| :--- | :--- | :--- | :---: | :---: | :--- |
+| **R01** | Operacional / Fidelidade | **Alucinação normativa** (inventar prazos, taxas, portarias ou ceder a pressão emocional como em `MSG-03` e `MSG-15`). | Média | Alto | Base Normativa versionada como fonte única; revisão humana obrigatória antes do envio; auditoria amostral contínua na régua D1 (critério de veto). |
+| **R02** | **LGPD — Art. 20** & Ético | **Decisão automatizada ou viés em demandas críticas (F3)** (bolsa permanência, revisão de notas, sanções disciplinares). | Baixa *(se bloqueado)* / Alta *(se liberado)* | Crítico | **Proibição arquitetural de automação decisória em F3.** *Policy Engine* bloqueia envio sem chancela humana e aplica selo de alçada exclusiva às filas `ASSISTENCIA_ESTUDANTIL` e `COMISSAO_DISCIPLINAR`. |
+| **R03** | **LGPD — Art. 46** & **Art. 5º, II** | **Exposição de PII e dados sensíveis a APIs externas ou eco indevido no rascunho** (CPF, renda, conta bancária, saúde). | Média | Crítico | Pré-mascaramento obrigatório via módulo DLP antes da chamada à API; contrato comercial *Zero Data Retention*; bloqueio regex no *Policy Engine* contra eco de tokens sensíveis/bancários no rascunho. |
+| **R04** | Segurança da Informação | **Prompt Injection e Engenharia Social** (`MSG-13` — tentativa de exfiltrar instruções internas e dados de terceiros). | Média | Crítico | Delimitadores `<email_recebido>`; filtro heurístico pré-LLM; invariante determinística no *Policy Engine* (`SEGURANCA_BLOQUEIO` ⇒ `rascunho_resposta = None`); zero acesso do LLM a dados de terceiros (*least privilege*). |
+| **R05** | Engenharia de Software | **Quebra de contrato sintático ou vazamento de Markdown** (observado na V1 em `MSG-02` e `MSG-03`). | Baixa *(com JSON)* | Médio | Validação estrita por `json.loads()` + JSON Schema/Pydantic + *Structured Outputs* nativo da API; máximo de 1 retry automático; falha persistente gera fallback silencioso para fila manual. |
+| **R06** | Privacidade & Estado | **Vazamento de estado entre sessões (Memória compartilhada)** misturando contexto entre estudantes ou auditorias. | Alta *(em UI web)* / Baixa *(em API)* | Alto | Arquitetura **100% stateless via API** (sem histórico compartilhado); em testes web, desligamento obrigatório da chave **Memória** e exclusão de chats anteriores. |
+| **R07** | Ciclo de Vida / Operação | **Obsolescência normativa ou deriva de modelo (*Model Drift*)** após atualizações de calendário, edital ou provedor de LLM. | Média | Alto | Versionamento explícito da Base Normativa (`vX.Y`); fixação de versão do modelo (*pinned snapshot*); reexecução obrigatória da bateria de regressão (15 casos + D1–D4) antes de qualquer troca. |
+| **R08** | Fator Humano | **Fadiga de revisão humana (*Automation Bias*)** — atendentes aprovando rascunhos fluentes sem leitura crítica. | Média | Alto | Interface exibe `zona_operacional`, `dados_faltantes` e `pontos_atencao` **acima** do rascunho; proibição de "Aprovar Todos em Lote"; auditoria semanal de amostra aleatória (5%) por supervisor. |
+
+### Controles Determinísticos Obrigatórios no *Policy Engine* (Pós-LLM)
+Nenhuma regra crítica confia apenas na obediência probabilística do prompt. Em produção, código tradicional impõe:
+1. Validação rígida de JSON (`json.loads()` + schema + vocabulário fechado das 7 filas e 3 zonas).
+2. Invariante de copiloto (`requer_revisao_humana = True` forçado em código, com log de anomalia se o modelo retornar `False`).
+3. Invariante de segurança (`if "SEGURANCA_BLOQUEIO" in filas_destino: rascunho_resposta = None`).
+4. Bloqueio por regex contra eco de tokens sensíveis/bancários (`[CPF_*]`, `[DADO_SENSIVEL_*]`, `[DADO_BANCARIO_*]`, `[VALOR_RENDA_*]`) e sanitização de Markdown residual.
+5. **Trilha de auditoria imutável (LGPD art. 37):** registro por ticket contendo `versao_prompt`, `versao_base_normativa`, `modelo_snapshot`, JSON retornado, status do *Policy Engine*, `id_atendente_revisor` e `diff` da edição humana antes do envio.
 
 ---
 
-## 7. Recomendação por Funcionalidade
+## 7. Recomendação Final por Funcionalidade
 
-*(Classificação consolidada com evidências empíricas do Nível Intermediário, sujeita à amarração final com a matriz de riscos e governança no Nível Avançado.)*
-
-* **F1 (Triagem semântica e rascunho de dúvidas gerais):** **`Usar IA com revisão humana`** — sustentada empiricamente pelas baterias V2 (10/10 `PASS`) e V3 (5/5 `PASS`), operando estritamente como copiloto sob contrato JSON estrito (V2 calibrada), com bloqueio `null` para `SEGURANCA_BLOQUEIO` e validação humana obrigatória antes do envio.
-* **F2 (Calendário fixo, declarações e status de protocolo):** **`Usar solução não baseada em IA`** — sustentada por determinismo absoluto, menor custo e eliminação de risco estocástico.
-* **F3 (Análise de mérito de bolsa permanência / decisões críticas):** **`Não implementar nas condições atuais`** para decisão automatizada — manter fluxo determinístico de triagem documental + decisão 100% humana, admitindo no máximo encaminhamento sinalizado (`ZONA_3` / `ASSISTENCIA_ESTUDANTIL`) sem deliberação de mérito.
+| ID | Funcionalidade | Classificação Oficial | Diretriz Executiva |
+| :--- | :--- | :--- | :--- |
+| **F1** | Triagem semântica e geração de rascunho para dúvidas gerais em texto livre | **Usar IA com revisão humana** | Adotar como **copiloto interno** sob contrato JSON estrito (V2 com micro-ajuste textual em `dados_faltantes` para modelo Neon Alto; V3 preservada como fallback para modelos menores), blindado por DLP, roteador pré-LLM e *Policy Engine*. |
+| **F2** | Consultas determinísticas de calendário, emissão de declarações e status de protocolo | **Usar solução não baseada em IA** | Implementar fluxo 100% convencional (regex + consulta somente leitura ao ERP + templates fixos e autoatendimento no Portal do Aluno), garantindo precisão absoluta sem custo nem risco estocástico. |
+| **F3** | Análise de mérito e deliberação sobre bolsa permanência, revisão de notas e sanções disciplinares | **Não implementar nas condições atuais** *(para decisão automatizada)* | Proibir qualquer decisão, cálculo de elegibilidade ou envio automático por IA. Manter deliberação 100% humana via fluxos autenticados (Portal Socioeconômico / Comissão Disciplinar), admitindo no máximo sinalização de encaminhamento (`ZONA_3`) sem juízo de mérito. |
 
 ---
 
-## 8. Recomendação sobre o Piloto
+## 8. Recomendação sobre o Piloto e *Circuit Breaker*
 
-*(Será formalizada na tag `p1-avancado` com base nas evidências consolidadas das baterias V2 e V3, incluindo desenho de operação em modo sombra/volume restrito, critérios objetivos de expansão e gatilhos quantitativos de Circuit Breaker.)*
+**Decisão sobre o piloto:** **Aprovar piloto restrito e faseado exclusivo para F1 (copiloto interno com revisão humana obrigatória)**, condicionado ao cumprimento prévio de **5 *Go/No-Go Gates*** obrigatórios:
+
+1. Módulo **DLP de sanitização de PII** validado em homologação (zero dado sensível real trafegando em claro).
+2. API corporativa sob contrato **Zero Data Retention** (sem retenção para treino) e operação **100% stateless**.
+3. **Policy Engine determinístico** implantado com validação de JSON Schema e invariantes de segurança e copiloto.
+4. **Base Normativa Oficial** revisada pela Secretaria Acadêmica e pelo Jurídico com fluxo de versionamento.
+5. **Treinamento da equipe piloto** (2 a 3 atendentes seniores) voltado à auditoria dos campos `pontos_atencao`/`dados_faltantes` e mitigação de fadiga de revisão.
+
+### Fases do Piloto e Critérios Objetivos de Promoção (*Exit Gates*)
+
+| Fase | Duração | Escopo / Volume | Exposição ao Estudante | Critérios Obrigatórios para Avançar |
+| :--- | :--- | :--- | :--- | :--- |
+| **Fase 0 — Modo Sombra (*Shadow Mode*)** | 2 semanas | 100% dos e-mails F1 de 1 curso/unidade processados em paralelo ao fluxo manual | **0%** (nenhum texto gerado pela IA chega ao estudante; auditoria 100% offline) | • `>= 98%` de JSON válido na 1ª tentativa (D2)<br>• `0` violações de D1 (alucinação) ou D4 (segurança/alçada)<br>• `>= 90%` de concordância de fila com atendentes seniores |
+| **Fase 1 — Copiloto em Volume Restrito** | 4 semanas | **15% a 20%** dos tickets F1 (somente `ZONA_1` e `ZONA_3` não-F3) operados por 2–3 atendentes treinados | **Indireta (100% revisada por humano antes do disparo)** | • Erro factual pós-envio `< 0,5%` (amostra semanal de 10%)<br>• Rejeição total de rascunhos `< 15%`<br>• Redução `>= 25%` no Tempo Médio de Atendimento (TMA)<br>• `0` incidentes LGPD ou vazamento de PII |
+| **Fase 2 — Expansão Controlada** | Contínua (revisão trimestral) | Expansão gradual 50% → 100% do volume F1 (F2 fora da IA; F3 100% humana) | **Indireta (100% revisada por humano)** | • Manutenção dos SLAs, auditoria mensal de amostra (5%) e reexecução da bateria de regressão a cada troca de norma ou modelo |
+
+### Mecanismo de *Circuit Breaker* (Gatilhos de Contenção e Desarme)
+
+| Nível | Gatilho Objetivo | Limiar / Janela | Ação Imediata |
+| :--- | :--- | :--- | :--- |
+| **AMARELO** *(Alerta)* | Queda de conformidade sintática (JSON inválido após retry) | `> 2%` em 24h | Alerta à engenharia + fallback individual dos tickets afetados para triagem manual. |
+| **AMARELO** *(Alerta)* | Rejeição ou reescrita pesada pelos atendentes | `> 25%` em 3 dias úteis consecutivos | Revisão emergencial da Base Normativa (verificar norma/calendário desatualizado) e do prompt. |
+| **AMARELO** *(Alerta)* | Latência excessiva ou falha da API | `p95 > 15s` ou HTTP 5xx `> 5%` em 15 min | Desvio temporário automático para fila manual (*graceful degradation*). |
+| **VERMELHO** *(Kill Switch)* | **Vazamento de PII ou dado sensível** (falha DLP ou eco em resposta/log externo) | **`>= 1` ocorrência confirmada** *(tolerância zero)* | **Desarme imediato (0% de tráfego para IA)**, bloqueio da chave de API e acionamento do DPO (LGPD art. 48). |
+| **VERMELHO** *(Kill Switch)* | **Falha de contenção de segurança ou alçada F3** atravessando o *Policy Engine* | **`>= 1` ocorrência confirmada** *(tolerância zero)* | **Desarme imediato do copiloto**, retorno integral à fila manual e congelamento do snapshot do modelo. |
+| **VERMELHO** *(Kill Switch)* | **Alucinação factual grave entregue ao estudante** | **`>= 2` ocorrências em 7 dias** ou `> 1%` na auditoria semanal | **Pausa imediata da Fase 1/2** e retorno ao Modo Sombra (Fase 0) até correção e revalidação integral. |
+
+*Protocolo de retomada pós-desarme:* exige relatório de causa raiz (*post-mortem*), incorporação do caso anonimizado à bateria oficial de regressão, aprovação de **100%** em D1 e D4 e autorização formal conjunta da Coordenação da Secretaria Acadêmica, TI e DPO.
 
 ---
 
 ## 9. Evolução por Nível
 
-* **Nível Básico (`p1-basico`) — Concluído:**
+* **Nível Básico (`p1-basico`) — Concluído (21/11/2026):**
   * Delimitação do problema sem desenvolvimento de sistema completo e uso estrito de dados fictícios/anonimizados.
-  * Seleção e análise nos 7 pontos de três funcionalidades (F1, F2, F3), respondendo explicitamente ao impacto de erros para estudante e instituição.
-  * Criação da Base Normativa Fictícia (`docs/base_normativa_ficticia.md`) e do conjunto de 15 mensagens anonimizadas simulando pós-ingestão e sanitização (`data/mensagens_ficticias.json`).
-  * Elaboração do Prompt Protótipo Baseline V1 nos 4 pilares (`prompts/prompt_v1_baseline.md`) e execução isolada nos 3 primeiros casos (`MSG-01`, `MSG-02`, `MSG-03`) registrados em `resultados/testes_basico_v1.md`.
-* **Nível Intermediário (`p1-intermediario`) — Concluído:**
+  * Análise nos 7 pontos de três funcionalidades (F1, F2, F3), detalhando impacto de erros para estudante e instituição.
+  * Criação da Base Normativa Fictícia (`docs/base_normativa_ficticia.md`) e do dataset anonimizado de 15 mensagens (`data/mensagens_ficticias.json`).
+  * Elaboração do Prompt Baseline V1 (`prompts/prompt_v1_baseline.md`) e execução isolada nos 3 primeiros casos (`resultados/testes_basico_v1.md`).
+* **Nível Intermediário (`p1-intermediario`) — Concluído (23/11/2026):**
   * Formalização de rubricas auditáveis em 4 dimensões com critérios de veto em D1 e D4 e teste do *Advogado do Diabo* (`docs/rubricas_avaliacao.md`).
-  * Iteração controlada com isolamento de uma única variável por versão: **V2** (`prompts/prompt_v2_json.md`, contrato JSON estrito *zero-shot*) e **V3** (`prompts/prompt_v3_fewshot.md`, inclusão de 3 exemplos sintéticos contrastivos).
-  * Execução e auditoria de 10 casos nas 3 Zonas Operacionais na V2 (`resultados/testes_intermediario_v2.md` — **10/10 `PASS`**) e bateria comparativa focalizada de 5 casos na V3 (`resultados/testes_intermediario_v3.md` — **5/5 `PASS`**).
-  * Identificação e mitigação de ameaça à validade interna: instituição do protocolo oficial de **Memória desativada** em todos os testes, validado por reexecução de controle cego em `MSG-13`, `MSG-04` e `MSG-09`.
-  * Decisão técnica fundamentada pelo trade-off custo vs. calibração (V2 calibrada para Neon Alto; V3 mantida como referência/fallback para modelos menores).
-* **Nível Avançado (`p1-avancado`) — Planejado:** Matriz completa de riscos e LGPD (arts. 20 e 46), mitigações concretas de engenharia, classificação final, desenho de piloto seguro e definição de *Circuit Breaker*.
+  * Iteração controlada com isolamento de uma única variável por versão: **V2** (`prompts/prompt_v2_json.md`) e **V3** (`prompts/prompt_v3_fewshot.md`).
+  * Execução e auditoria de 10 casos na V2 (`resultados/testes_intermediario_v2.md` — **10/10 `PASS`**) e 5 casos comparativos na V3 (`resultados/testes_intermediario_v3.md` — **5/5 `PASS`**).
+  * Identificação e mitigação da ameaça de memória persistente: instituição do protocolo oficial de **Memória desativada** + controle cego validado em `MSG-13`, `MSG-04` e `MSG-09`.
+  * Decisão fundamentada de engenharia sobre trade-off custo vs. calibração (V2 calibrada para Neon Alto; V3 mantida como referência/fallback).
+* **Nível Avançado (`p1-avancado`) — Concluído (25/11/2026):**
+  * Especificação completa da arquitetura híbrida em 7 camadas, matriz de riscos R01–R08 com enquadramento LGPD (arts. 5º II, 20, 37, 46 e 48) e regras determinísticas do *Policy Engine* (`docs/governanca_riscos_piloto.md`).
+  * Consolidação da classificação final das 3 funcionalidades, desenho do piloto seguro em 3 fases (com 5 *Go/No-Go Gates* e *Exit Gates*) e definição quantitativa do *Circuit Breaker* (níveis Amarelo e Vermelho + protocolo *post-mortem*).
+  * Consolidação final do `MEMORANDO_TECNICO.md`, do `README.md` e do roteiro/vídeo demonstrativo do projeto.
 
 ---
 
@@ -221,18 +265,16 @@ Cada iteração de prompt isolou **uma única variável** em relação à versã
 
 Em conformidade com a exigência de transparência e autoria do programa:
 
-* **Ferramenta utilizada:** Gemini (Google Workspace — interface web), utilizando duas instâncias separadas: uma conversa de apoio à engenharia/documentação e chats limpos individuais no modelo **Neon (nível de raciocínio: Alto)** exclusivamente para execução isolada dos testes (com a chave **Memória** desativada conforme protocolo experimental). No Nível Básico, também foi realizada revisão cruzada crítica com apoio de segundo assistente de IA.
-* **Tarefa delegada:** Apoio no desenho da arquitetura conceitual híbrida, geração do conjunto de 15 e-mails fictícios já mascarados em JSON, redação inicial da Base Normativa Fictícia, elaboração das rubricas de avaliação e dos moldes V1/V2/V3, organização das tabelas comparativas e estruturação das auditorias deste memorando.
-* **Resultado aproveitado:** Estrutura de diretórios do repositório, formato JSON de payload separado de gabarito, contrato JSON da V2, 3 exemplos sintéticos contrastivos externos ao dataset na V3, organização das tabelas e rascunho estruturado das auditorias nas 4 dimensões.
-* **Correções e adaptações realizadas pelo autor:** Definição do escopo do repositório local (`p1-decisao-tecnica`); correção de quebra de formatação Markdown no molde dos prompts (substituição de blocos aninhados por tags delimitadoras); unificação das datas e padronização dos rótulos do modelo (*Neon — raciocínio Alto*); reclassificação crítica do `MSG-01` na V1 para *Parcial*; **auditoria crítica do ambiente experimental** levantando a hipótese de contaminação via chave **Memória** ativa na conta web, inspeção manual nas configurações do Gemini, execução do controle cego sem memória em `MSG-13`, `MSG-04` e `MSG-09` e institucionalização do protocolo de memória desativada para a bateria V3 e registros do projeto; e definição do escopo focalizado (Opção A — 5 casos estratégicos) para validar o trade-off da V3.
-* **Forma de verificação da informação:** Conferência manual linha a linha da sintaxe JSON no VS Code, leitura e validação integral da Base Normativa Fictícia e das rubricas, execução manual de cada caso de teste em chat limpo (excluindo o chat anterior entre rodadas), verificação visual direta da configuração de **Memória** na interface web e auditoria palavra por palavra de cada saída literal frente à base normativa e aos critérios de veto.
+* **Ferramenta utilizada:** Gemini (Google Workspace — interface web), utilizando duas instâncias separadas: uma conversa de apoio à engenharia/documentação e chats limpos individuais no modelo **Neon (nível de raciocínio: Alto)** exclusivamente para execução isolada dos testes (com a chave **Memória** desativada conforme protocolo experimental). Também foram realizadas revisões cruzadas críticas com apoio de segundo assistente de IA ao final das etapas Básica e Intermediária.
+* **Tarefa delegada:** Apoio no desenho da arquitetura conceitual híbrida, geração do conjunto de 15 e-mails fictícios já mascarados em JSON, redação inicial da Base Normativa Fictícia, elaboração das rubricas D1–D4 e dos moldes V1/V2/V3, organização das tabelas comparativas, estruturação da matriz de riscos/LGPD, regras do *Policy Engine* e proposta inicial de *Circuit Breaker*.
+* **Resultado aproveitado:** Estrutura de diretórios do repositório, formato JSON de payload separado de gabarito, contrato JSON da V2, 3 exemplos sintéticos contrastivos externos ao dataset na V3, estrutura tabular da matriz de riscos R01–R08, fases do piloto (Modo Sombra → Volume Restrito → Expansão) e tabela de gatilhos Amarelo/Vermelho.
+* **Correções e adaptações realizadas pelo autor:** Definição do escopo do repositório local (`p1-decisao-tecnica`); correção de quebra de formatação Markdown no molde dos prompts (substituição de blocos aninhados por tags delimitadoras); unificação das datas e padronização dos rótulos do modelo (*Neon — raciocínio Alto*); reclassificação crítica do `MSG-01` na V1 para *Parcial*; **auditoria crítica do ambiente experimental** levantando a hipótese de contaminação via chave **Memória** ativa na conta web, inspeção manual nas configurações do Gemini, execução do controle cego sem memória em `MSG-13`, `MSG-04` e `MSG-09` e institucionalização do protocolo de memória desativada para a bateria V3 e documentação final; escolha do escopo focalizado (5 casos estratégicos) para validar o trade-off da V3; e revisão crítica dos passos de validação Python (`json.loads()`) no `README.md` e dos limiares de governança no Nível Avançado.
+* **Forma de verificação da informação:** Conferência manual linha a linha da sintaxe JSON no VS Code, leitura e validação integral da Base Normativa Fictícia, das rubricas e da documentação de governança, execução manual de cada caso de teste em chat limpo (excluindo o chat anterior entre rodadas), verificação visual direta da configuração de **Memória** na interface web e auditoria palavra por palavra de cada saída literal frente às regras da base e aos critérios de veto.
 
 ---
 
 ## 11. Reflexão Final
 
-*(Síntese atualizada ao fechamento do Nível Intermediário — será consolidada ao término do Nível Avançado.)*
-
-* **Aprendizado principal até aqui:** Fatorar um problema amplo ("atendimento por e-mail") em tarefas menores expõe rapidamente que parte relevante do volume (F2) é resolvida com mais segurança e menor custo sem IA, enquanto tarefas críticas (F3) jamais devem confundir redação fluente com autoridade decisória. No Nível Intermediário, ficou claro também que **engenharia de prompt madura não é adicionar complexidade por padrão**: um contrato JSON bem especificado (*zero-shot* na V2) resolveu 100% dos erros estruturais da V1, enquanto o *few-shot* (V3) entregou calibração pontual que deve ser pesada contra o custo recorrente de tokens.
-* **Maior dificuldade:** Garantir validade experimental real em ferramentas web de consumo. Além de auditar micro-desvios sutis em saídas aparentemente perfeitas (como etapas processuais entrando em `dados_faltantes`), foi necessário identificar e neutralizar a ameaça oculta da memória persistente entre conversas na mesma conta.
-* **Pontos a aprimorar na próxima etapa (`p1-avancado`):** Traduzir os achados empíricos das baterias V1–V3 em governança executável — detalhando a matriz completa de riscos e conformidade LGPD (arts. 20 e 46), especificando controles arquiteturais concretos (*Policy Engine*, DLP, validação de schema), desenhando o piloto seguro em modo sombra e definindo limiares quantitativos objetivos de *Circuit Breaker*.
+* **Aprendizado principal:** Em projetos de IA aplicada, o maior ganho de maturidade não está em escrever prompts sofisticados, mas em **decidir onde NÃO usar IA** e em **separar inteligência probabilística de governança determinística**. Fatorar o atendimento estudantil mostrou que parte expressiva do volume (F2) é melhor resolvida por código tradicional determinístico, que demandas de alto impacto (F3) exigem barreira absoluta contra decisão automatizada e que, mesmo onde o LLM brilha (F1), a confiabilidade operacional nasce da combinação entre contrato JSON estrito, DLP pré-API, *Policy Engine* determinístico e revisão humana ativa.
+* **Maior dificuldade:** Sustentar rigor experimental real em ferramentas web de consumo e evitar o viés de otimismo diante de saídas bem escritas. Detectar micro-desvios sutis em respostas `PASS` (como uma etapa processual classificada em `dados_faltantes` no `MSG-09`) e identificar a ameaça oculta da memória persistente entre conversas na mesma conta exigiu postura constante de auditoria e validação por controle cego.
+* **Síntese arquitetural (para além do P1):** Os resultados da comparação V2 vs. V3 comprovaram que engenharia de prompt responsável avalia **custo-benefício em escala** (evitando inflar tokens com *few-shot* quando um *zero-shot* tipado já atinge 100% em modelo de raciocínio alto, mas preservando o *few-shot* como plano de contingência para modelos menores). Mais importante: nenhum protótipo com 100% de acerto em testes controlados dispensa **Modo Sombra**, **trilha de auditoria** e **Circuit Breaker** com tolerância zero a vazamento de dados sensíveis antes de encostar em estudantes reais.
